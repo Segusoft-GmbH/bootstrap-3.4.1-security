@@ -208,6 +208,11 @@
   // =================
 
   var clickHandler = function (e) {
+    // A slide control never follows its href, a javascript: URL included: also
+    // when it controls no carousel, and first thing, as the lookup below throws
+    // on an href that is not a selector (CVE-2024-6484)
+    e.preventDefault()
+
     var $this   = $(this)
     var href    = $this.attr('href')
     if (href) {
@@ -228,8 +233,6 @@
     if (slideIndex) {
       $target.data('bs.carousel').to(slideIndex)
     }
-
-    e.preventDefault()
   }
 
   $(document)

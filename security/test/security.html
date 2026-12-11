@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Bootstrap 3.4.1-security: security tests</title>
+    <link rel="stylesheet" href="vendor/qunit.css" media="screen">
+
+    <script src="load.js"></script>
+    <script>testLoad.jquery()</script>
+
+    <script src="vendor/qunit.js"></script>
+    <script>
+      QUnit.config.requireExpects = true
+
+      // per test, for run.js
+      var outcomes = []
+      QUnit.testDone(function (details) {
+        outcomes.push({ module: details.module, name: details.name, failed: details.failed, passed: details.passed })
+      })
+      QUnit.done(function (results) {
+        results.tests = outcomes
+        window.global_test_results = results
+      })
+    </script>
+
+    <script>testLoad.bootstrap(['transition', 'button', 'carousel', 'tooltip', 'popover'])</script>
+    <script src="security.js"></script>
+  </head>
+  <body>
+    <div id="qunit"></div>
+    <div id="qunit-fixture"></div>
+  </body>
+</html>

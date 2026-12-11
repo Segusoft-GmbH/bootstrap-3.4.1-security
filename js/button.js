@@ -33,11 +33,27 @@
 
     state += 'Text'
 
-    if (data.resetText == null) $el.data('resetText', $el[val]())
+    if (data.resetText == null) {
+      // The element's own content: the one state text from markup that may go
+      // back in as HTML
+      this.resetHtml = $el[val]()
+      $el.data('resetText', this.resetHtml)
+    }
 
     // push to event loop to allow forms to submit
     setTimeout($.proxy(function () {
-      $el[val](data[state] == null ? this.options[state] : data[state])
+      var text = data[state]
+
+      if (text == null) {
+        // From the JavaScript options, i.e. the page's own code
+        $el[val](this.options[state])
+      } else if (val == 'html' && !(state == 'resetText' && text === this.resetHtml)) {
+        // From a data-*-text attribute, which whoever controls the markup can set:
+        // inserted as text, never parsed as HTML (CVE-2024-6485)
+        $el.text(text)
+      } else {
+        $el[val](text)
+      }
 
       if (state == 'loadingText') {
         this.isLoading = true

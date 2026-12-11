@@ -1,3 +1,8 @@
+> **This is Bootstrap 3.4.1-security**: Bootstrap 3.4.1 with fixes for
+> CVE-2024-6484, CVE-2024-6485 and CVE-2025-1647. What changed, why, and how it
+> is verified: [SECURITY-PATCHES.md](SECURITY-PATCHES.md). The rest of this file
+> is upstream's README for 3.4.1.
+
 # [Bootstrap](https://getbootstrap.com/)
 
 [![Slack](https://bootstrap-slack.herokuapp.com/badge.svg)](https://bootstrap-slack.herokuapp.com/)

@@ -98,6 +98,31 @@
     return false
   }
 
+  /**
+   * An inert document to parse untrusted markup in: nothing in it runs or loads.
+   *
+   * Not simply document.implementation: a named element anywhere in the page
+   * (<img name="implementation">) shadows that property, and 3.4.1 then skipped
+   * sanitization and returned the markup as it was (CVE-2025-1647).
+   * window.DOMParser is an own property of window, which named elements cannot
+   * shadow; document.implementation is the fallback only where it is the real one.
+   */
+  function createInertDocument() {
+    try {
+      var parsed = new window.DOMParser().parseFromString('', 'text/html')
+      if (parsed && parsed.body) return parsed
+    } catch (e) {}
+
+    // Browsers without text/html in DOMParser (IE 9)
+    var implementation = document.implementation
+    if (window.DOMImplementation && implementation instanceof window.DOMImplementation &&
+        typeof implementation.createHTMLDocument === 'function') {
+      return implementation.createHTMLDocument('sanitization')
+    }
+
+    return null
+  }
+
   function sanitizeHtml(unsafeHtml, whiteList, sanitizeFn) {
     if (unsafeHtml.length === 0) {
       return unsafeHtml
@@ -107,16 +132,21 @@
       return sanitizeFn(unsafeHtml)
     }
 
-    // IE 8 and below don't support createHTMLDocument
-    if (!document.implementation || !document.implementation.createHTMLDocument) {
-      return unsafeHtml
+    var inertDocument = createInertDocument()
+
+    // Nowhere to sanitize in (IE 8 and below, or document.implementation shadowed
+    // where there is no DOMParser): refuse rather than return the markup as it
+    // is, as 3.4.1 did. A sanitizeFn, or sanitize: false, still works there.
+    if (!inertDocument) {
+      throw new Error('Bootstrap cannot sanitize HTML in this browser (CVE-2025-1647): ' +
+        'pass a sanitizeFn, or sanitize: false for markup that is trusted')
     }
 
-    var createdDocument = document.implementation.createHTMLDocument('sanitization')
-    createdDocument.body.innerHTML = unsafeHtml
+    var body = inertDocument.body
+    body.innerHTML = unsafeHtml
 
     var whitelistKeys = $.map(whiteList, function (el, i) { return i })
-    var elements = $(createdDocument.body).find('*')
+    var elements = $(body).find('*')
 
     for (var i = 0, len = elements.length; i < len; i++) {
       var el = elements[i]
@@ -138,7 +168,7 @@
       }
     }
 
-    return createdDocument.body.innerHTML
+    return body.innerHTML
   }
 
   // TOOLTIP PUBLIC CLASS DEFINITION

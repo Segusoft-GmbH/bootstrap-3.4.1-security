@@ -1,7 +1,7 @@
 {
   "name": "bootstrap",
-  "description": "The most popular front-end framework for developing responsive, mobile first projects on the web.",
-  "version": "3.4.1",
+  "description": "Bootstrap 3.4.1 with security fixes for CVE-2024-6484, CVE-2024-6485 and CVE-2025-1647 (see SECURITY-PATCHES.md). The most popular front-end framework for developing responsive, mobile first projects on the web.",
+  "version": "3.4.1-security",
   "keywords": [
     "css",
     "less",
@@ -18,7 +18,9 @@
     "release": "grunt prep-release && npm run sri && npm run release-zip",
     "release-zip": "cross-env-shell \"shx rm -rf bootstrap-$npm_package_version-dist && shx cp -r dist/ bootstrap-$npm_package_version-dist && zip -r9 bootstrap-$npm_package_version-dist.zip bootstrap-$npm_package_version-dist && shx rm -rf bootstrap-$npm_package_version-dist\"",
     "change-version": "node grunt/change-version.js",
-    "test": "grunt test"
+    "test": "grunt test",
+    "build-dist-js": "node security/build-dist-js.js",
+    "test-security": "node security/test/run.js"
   },
   "style": "dist/css/bootstrap.css",
   "less": "less/bootstrap.less",
@@ -70,7 +72,8 @@
     "stylelint": "~9.6.0",
     "stylelint-config-standard": "^18.2.0",
     "stylelint-order": "^1.0.0",
-    "time-grunt": "^2.0.0"
+    "time-grunt": "^2.0.0",
+    "uglify-js": "3.4.9"
   },
   "engines": {
     "node": ">=6"
@@ -82,7 +85,8 @@
     "js/*.js",
     "less/**/*.less",
     "Gruntfile.js",
-    "LICENSE"
+    "LICENSE",
+    "SECURITY-PATCHES.md"
   ],
   "jspm": {
     "main": "js/bootstrap",
